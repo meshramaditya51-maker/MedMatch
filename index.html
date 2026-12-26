@@ -1,1 +1,1197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MedMatch — Verified Matrimony for AIIMS Staff & Healthcare</title>
+  <meta name="theme-color" content="#0B4F4A" />
+  <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['"Plus Jakarta Sans"', '"Inter"', 'sans-serif'] },
+          colors: {
+            royal: {
+              DEFAULT: '#0B4F4A',
+              light: '#0F665F',
+              dark: '#083A36',
+              mist: '#EEF5F4'
+            },
+            ivory: '#FAFAF7',
+            stonewarm: '#EAE6DF',
+            champagne: {
+              DEFAULT: '#C88A5B',
+              dark: '#A96E42',
+              soft: '#FDF6F0',
+              border: '#EAD3C0'
+            }
+          },
+          boxShadow: {
+            'card': '0 14px 36px -14px rgba(11, 79, 74, 0.12), 0 4px 12px -4px rgba(200, 138, 91, 0.08)',
+            'card-hover': '0 22px 44px -14px rgba(11, 79, 74, 0.18), 0 8px 18px -6px rgba(200, 138, 91, 0.14)',
+            'soft': '0 10px 24px -6px rgba(11, 79, 74, 0.32)'
+          }
+        }
+      }
+    };
+  </script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Razorpay Checkout Script -->
+  <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+  <style>
+    html { scroll-behavior: smooth; -webkit-tap-highlight-color: transparent; }
+    body {
+      background-color: #FAFAF7;
+      background-image:
+        radial-gradient(at 0% 0%, rgba(11, 79, 74, 0.045) 0px, transparent 48%),
+        radial-gradient(at 100% 0%, rgba(200, 138, 91, 0.065) 0px, transparent 45%);
+    }
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-tab { animation: fadeSlideUp 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .glass-header {
+      background: linear-gradient(135deg, rgba(11, 79, 74, 0.96) 0%, rgba(8, 58, 54, 0.94) 100%);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
+    .glass-nav {
+      background: rgba(255, 255, 255, 0.90);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+    }
+  </style>
+</head>
+<body class="text-slate-900 pb-24 font-sans antialiased">
 
+  <!-- Non-blocking Toast Message Box (no alert/confirm) -->
+  <div id="toast-box" class="hidden fixed top-4 left-1/2 -translate-x-1/2 z-[120] w-[92%] max-w-md pointer-events-none">
+    <div class="bg-[#083A36]/95 backdrop-blur-md text-white px-4 py-3 rounded-2xl shadow-2xl border border-champagne/40 flex items-center gap-2.5 text-xs sm:text-sm font-semibold">
+      <i id="toast-icon" data-lucide="sparkles" class="w-4 h-4 text-champagne shrink-0"></i>
+      <span id="toast-text" class="leading-snug"></span>
+    </div>
+  </div>
+
+  <!-- 1. GLASSMORPHIC STICKY HEADER -->
+  <header class="glass-header text-white px-4 py-3.5 sticky top-0 z-30 border-b border-champagne/25 shadow-lg">
+    <div class="max-w-5xl mx-auto flex items-center justify-between gap-2">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="bg-white/10 p-2 rounded-2xl border border-champagne/40 shadow-inner shrink-0">
+          <i data-lucide="heart-handshake" class="w-5 h-5 text-champagne"></i>
+        </div>
+        <div class="min-w-0">
+          <h1 class="font-extrabold text-base sm:text-lg leading-tight tracking-tight truncate">MedMatch</h1>
+          <p class="text-[11px] text-champagne-soft/85 leading-none mt-0.5 truncate">Verified Matrimony for AIIMS Staff &amp; Healthcare</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <span class="hidden md:inline-flex items-center gap-1.5 text-[10px] font-bold bg-white/10 text-champagne-soft px-2.5 py-1 rounded-full border border-white/15">
+          <i data-lucide="smartphone" class="w-3 h-3 text-champagne"></i> 1 Phone Only
+        </span>
+        <span id="sub-status-badge" class="inline-flex items-center gap-1 text-[11px] font-bold bg-champagne/20 text-champagne-soft px-3 py-1 rounded-full border border-champagne/45">
+          <i data-lucide="lock" class="w-3 h-3 text-champagne"></i> Contact Locked
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-5xl mx-auto p-4 sm:p-5 space-y-5">
+
+    <!-- 2. SINGLE-DEVICE LOGIN LOCK BAR -->
+    <section class="bg-white p-3.5 rounded-2xl border border-stonewarm shadow-sm">
+      <div id="member-logged-out" class="flex flex-wrap items-center gap-2">
+        <span class="text-xs font-extrabold text-royal flex items-center gap-1.5 mr-1">
+          <i data-lucide="shield-check" class="w-4 h-4 text-champagne"></i> Member Login (1 Phone Only):
+        </span>
+        <input id="login-email" type="email" placeholder="Email" class="text-xs border border-stonewarm rounded-xl px-3 py-2 flex-1 min-w-[140px] bg-ivory focus:bg-white focus:outline-none focus:border-royal transition" />
+        <input id="login-pass" type="password" placeholder="Password" class="text-xs border border-stonewarm rounded-xl px-3 py-2 flex-1 min-w-[110px] bg-ivory focus:bg-white focus:outline-none focus:border-royal transition" />
+        <button onclick="memberLogin()" class="bg-royal hover:bg-royal-dark text-white text-xs font-bold px-4 py-2 rounded-xl active:scale-95 transition shadow-sm">
+          Login
+        </button>
+        <span id="device-id-pill" class="w-full sm:w-auto sm:ml-auto text-[10px] font-mono text-royal bg-champagne-soft px-2.5 py-1 rounded-lg border border-champagne-border">
+          Device: Loading...
+        </span>
+      </div>
+
+      <div id="member-logged-in" class="hidden flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="text-slate-500">Signed in as</span>
+          <strong id="active-user-email" class="text-royal"></strong>
+          <span class="inline-flex items-center gap-1 text-[10px] font-bold bg-champagne-soft text-champagne-dark px-2.5 py-0.5 rounded-full border border-champagne-border">
+            <span class="w-1.5 h-1.5 rounded-full bg-champagne"></span> 1-Device Lock Active
+          </span>
+          <span id="active-device-id-label" class="text-[10px] font-mono text-slate-500"></span>
+        </div>
+        <button onclick="memberLogout()" class="text-rose-700 font-bold hover:underline">Logout</button>
+      </div>
+    </section>
+
+    <!-- 3. MATCHES TAB -->
+    <section id="tab-matches" class="space-y-5 animate-tab">
+      <!-- Luxury Filters Bar -->
+      <div class="bg-white p-3.5 rounded-2xl shadow-sm border border-stonewarm flex flex-wrap gap-2.5 items-center">
+        <div class="flex items-center gap-1.5 text-royal font-bold text-xs">
+          <i data-lucide="sliders-horizontal" class="w-4 h-4 text-champagne shrink-0"></i>
+          <span class="hidden sm:inline">Filter:</span>
+        </div>
+        <select id="filter-campus" onchange="renderMatches()" class="text-xs sm:text-sm font-semibold text-slate-800 border border-stonewarm rounded-xl px-3 py-2 bg-ivory focus:bg-white focus:outline-none focus:border-royal transition">
+          <option value="All Campuses">All Campuses</option>
+          <option value="AIIMS Nagpur">AIIMS Nagpur</option>
+          <option value="AIIMS New Delhi">AIIMS New Delhi</option>
+          <option value="AIIMS Bhopal">AIIMS Bhopal</option>
+          <option value="AIIMS Jodhpur">AIIMS Jodhpur</option>
+          <option value="AIIMS Rishikesh">AIIMS Rishikesh</option>
+          <option value="AIIMS Raipur">AIIMS Raipur</option>
+          <option value="AIIMS Patna">AIIMS Patna</option>
+          <option value="AIIMS Bhubaneswar">AIIMS Bhubaneswar</option>
+        </select>
+        <select id="filter-role" onchange="renderMatches()" class="text-xs sm:text-sm font-semibold text-slate-800 border border-stonewarm rounded-xl px-3 py-2 bg-ivory focus:bg-white focus:outline-none focus:border-royal transition">
+          <option value="All Roles">All Roles</option>
+          <option value="Nursing Officer">Nursing Officer</option>
+          <option value="Senior Nursing Officer (SNO)">Senior Nursing Officer (SNO)</option>
+          <option value="Junior Resident (JR)">Junior Resident (JR)</option>
+          <option value="Senior Resident (SR)">Senior Resident (SR)</option>
+          <option value="Faculty / Assistant Professor">Faculty / Assistant Professor</option>
+          <option value="Paramedical / Technical Staff">Paramedical / Technical Staff</option>
+        </select>
+        <span id="verified-count-badge" class="ml-auto inline-flex items-center gap-1.5 text-xs font-bold bg-champagne-soft text-champagne-dark px-3.5 py-1.5 rounded-full border border-champagne-border">
+          0 Verified
+        </span>
+      </div>
+
+      <!-- Large Photo Feed Grid -->
+      <div id="matches-grid" class="grid grid-cols-1 md:grid-cols-2 gap-6"></div>
+    </section>
+
+    <!-- 4. VERIFY EMAIL TAB (Multi-Photo Onboarding) -->
+    <section id="tab-register" class="hidden animate-tab">
+      <form id="register-form" onsubmit="handleRegister(event)" class="bg-white p-5 sm:p-7 rounded-2xl shadow-card border border-stonewarm space-y-4">
+        <div class="border-b border-stonewarm pb-3">
+          <span class="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-champagne-dark bg-champagne-soft border border-champagne-border px-2.5 py-0.5 rounded-full mb-1.5">
+            AIIMS Verified Onboarding
+          </span>
+          <h2 class="font-extrabold text-xl text-royal">MedMatch Profile &amp; Real Email Verification</h2>
+          <p class="text-xs text-slate-500 mt-1 leading-relaxed">Verify your email via server OTP, upload multiple profile photos (Photo 1 stays clear, extra photos blurred until accepted), and attach your private AIIMS ID proof.</p>
+        </div>
+
+        <!-- Server OTP UI (no insecure demo OTP alert) -->
+        <div class="p-4 rounded-2xl bg-ivory border border-stonewarm space-y-2.5">
+          <div class="flex gap-2">
+            <input id="reg-email" required type="email" placeholder="Official or Personal Email" class="flex-1 border border-stonewarm rounded-xl px-3.5 py-2.5 text-sm bg-white focus:outline-none focus:border-royal transition" />
+            <button id="send-otp-btn" type="button" onclick="sendRealEmailOtp()" class="bg-royal hover:bg-royal-dark text-white text-xs font-bold px-4 py-2.5 rounded-xl whitespace-nowrap active:scale-95 transition">
+              Send OTP
+            </button>
+          </div>
+          <div id="otp-row" class="hidden flex gap-2 items-center bg-champagne-soft p-2.5 rounded-xl border border-champagne-border">
+            <input id="reg-otp-input" type="text" maxlength="6" placeholder="Enter 6-digit OTP" class="flex-1 border border-champagne-border rounded-lg px-3 py-1.5 text-sm bg-white font-mono tracking-widest focus:outline-none focus:border-royal" />
+            <button type="button" onclick="verifyRealEmailOtp()" class="bg-royal hover:bg-royal-dark text-white text-xs font-bold px-3.5 py-1.5 rounded-lg">
+              Verify
+            </button>
+            <span id="otp-status" class="text-[11px] font-bold text-champagne-dark">Pending</span>
+          </div>
+          <p class="text-[11px] text-slate-500">Connects strictly to <code>/api/send-otp</code> &amp; <code>/api/verify-otp</code>. No insecure client-side OTP alert.</p>
+        </div>
+
+        <input id="reg-name" required placeholder="Full Name (e.g., Dr. Kavita Rao)" class="w-full border border-stonewarm rounded-xl px-3.5 py-2.5 text-sm bg-ivory focus:bg-white focus:outline-none focus:border-royal transition" />
+
+        <div class="grid grid-cols-2 gap-3">
+          <input id="reg-age" required type="number" min="21" max="60" placeholder="Age" class="w-full border border-stonewarm rounded-xl px-3.5 py-2.5 text-sm bg-ivory focus:bg-white focus:outline-none focus:border-royal transition" />
+          <select id="reg-gender" class="w-full border border-stonewarm rounded-xl px-3 py-2.5 text-sm bg-ivory focus:bg-white focus:outline-none focus:border-royal transition">
+            <option value="Female">Female</option>
+            <option value="Male">Male</option>
+          </select>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <select id="reg-campus" class="w-full border border-stonewarm rounded-xl px-3 py-2.5 text-sm bg-ivory focus:bg-white focus:outline-none focus:border-royal transition">
+            <option value="AIIMS Nagpur">AIIMS Nagpur</option>
+            <option value="AIIMS New Delhi">AIIMS New Delhi</option>
+            <option value="AIIMS Bhopal">AIIMS Bhopal</option>
+            <option value="AIIMS Jodhpur">AIIMS Jodhpur</option>
+            <option value="AIIMS Rishikesh">AIIMS Rishikesh</option>
+            <option value="AIIMS Raipur">AIIMS Raipur</option>
+            <option value="AIIMS Patna">AIIMS Patna</option>
+            <option value="AIIMS Bhubaneswar">AIIMS Bhubaneswar</option>
+          </select>
+          <select id="reg-role" class="w-full border border-stonewarm rounded-xl px-3 py-2.5 text-sm bg-ivory focus:bg-white focus:outline-none focus:border-royal transition">
+            <option value="Nursing Officer">Nursing Officer</option>
+            <option value="Senior Nursing Officer (SNO)">Senior Nursing Officer (SNO)</option>
+            <option value="Junior Resident (JR)">Junior Resident (JR)</option>
+            <option value="Senior Resident (SR)">Senior Resident (SR)</option>
+            <option value="Faculty / Assistant Professor">Faculty / Assistant Professor</option>
+            <option value="Paramedical / Technical Staff">Paramedical / Technical Staff</option>
+          </select>
+        </div>
+
+        <input id="reg-phone" required type="tel" placeholder="WhatsApp / Contact Number (Locked until accept + plan)" class="w-full border border-stonewarm rounded-xl px-3.5 py-2.5 text-sm bg-ivory focus:bg-white focus:outline-none focus:border-royal transition" />
+        <textarea id="reg-bio" rows="2" placeholder="Short bio, hometown, department, partner preferences..." class="w-full border border-stonewarm rounded-xl px-3.5 py-2.5 text-sm bg-ivory focus:bg-white focus:outline-none focus:border-royal transition"></textarea>
+
+        <!-- MULTI-PHOTO UPLOAD WITH 1-CLEAR-REST-BLURRED PREVIEW -->
+        <div class="border-2 border-champagne-border rounded-2xl p-4 bg-champagne-soft/60 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <p class="text-xs font-extrabold text-royal">Upload Profile Photos (Multiple Allowed)</p>
+              <p class="text-[11px] text-slate-600">Photo 1 is always <strong class="text-royal">Clear</strong> on the feed. Extra photos stay <strong class="text-champagne-dark">Blurred until accepted</strong>.</p>
+            </div>
+            <label class="inline-flex items-center gap-1.5 bg-royal hover:bg-royal-dark text-white text-xs font-bold px-3.5 py-2 rounded-xl cursor-pointer transition shadow-sm">
+              <i data-lucide="images" class="w-4 h-4 text-champagne"></i> Select Photos
+              <input id="reg-photo-files" type="file" accept="image/*" multiple class="hidden" onchange="previewMultiplePhotos(this)" />
+            </label>
+          </div>
+          <div id="multi-photo-preview-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5"></div>
+        </div>
+
+        <!-- Separate Private AIIMS ID Card Upload -->
+        <div class="border-2 border-dashed border-stonewarm rounded-2xl p-4 bg-ivory hover:border-royal/40 transition">
+          <label class="flex items-center gap-3 text-xs font-bold text-slate-800 cursor-pointer">
+            <div class="w-10 h-10 rounded-xl bg-royal-mist text-royal flex items-center justify-center shrink-0">
+              <i data-lucide="shield-check" class="w-5 h-5"></i>
+            </div>
+            <div class="min-w-0">
+              <p id="id-file-label" class="text-slate-900 truncate">Upload AIIMS ID Card / Joining Order</p>
+              <p class="text-[11px] font-medium text-slate-500 mt-0.5">Strictly private — visible ONLY to Admin for verification.</p>
+            </div>
+            <input id="reg-id-file" type="file" accept="image/*,.pdf" class="hidden" onchange="updateIdFileName(this)" />
+          </label>
+        </div>
+
+        <label class="flex items-start gap-2 text-xs text-slate-600 cursor-pointer">
+          <input id="reg-consent" type="checkbox" required class="mt-0.5 accent-[#0B4F4A]" />
+          <span>I agree to MedMatch <button type="button" onclick="openComplianceModal('terms')" class="underline font-semibold text-royal">Terms</button> and <button type="button" onclick="openComplianceModal('privacy')" class="underline font-semibold text-royal">Privacy Policy</button>.</span>
+        </label>
+
+        <button type="submit" class="w-full bg-royal hover:bg-royal-dark text-white font-bold py-3.5 rounded-xl text-sm shadow-soft active:scale-95 transition">
+          Submit for Admin Verification
+        </button>
+      </form>
+    </section>
+
+    <!-- 5. PLANS TAB (Strict No-Chat Contact-Reveal Paywall) -->
+    <section id="tab-membership" class="hidden space-y-5 animate-tab">
+      <div class="bg-white p-5 sm:p-6 rounded-2xl border border-stonewarm shadow-card space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <span class="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-champagne-dark bg-champagne-soft border border-champagne-border px-2.5 py-0.5 rounded-full mb-1">
+              Membership Access
+            </span>
+            <h2 class="font-extrabold text-xl text-royal">MedMatch Contact-Reveal Plans</h2>
+            <p id="plan-validity-text" class="text-xs text-slate-500 mt-0.5">No free chat — subscribe after acceptance to unlock phone &amp; WhatsApp for 90 days. 1 device per account.</p>
+          </div>
+          <span id="active-plan-pill" class="text-xs px-3.5 py-1.5 rounded-full bg-ivory text-royal font-bold border border-stonewarm">
+            Free Tier (Locked)
+          </span>
+        </div>
+
+        <!-- Promo Coupon -->
+        <div class="flex flex-wrap gap-2 items-center bg-champagne-soft border border-champagne-border px-4 py-3 rounded-xl text-xs text-champagne-dark">
+          <i data-lucide="tag" class="w-4 h-4 text-champagne shrink-0"></i>
+          <span>Promo: <strong id="promo-code-display" class="text-royal">MED50</strong> (<span id="promo-discount-display">50</span>% OFF)</span>
+          <input id="coupon-input" type="text" placeholder="Enter coupon" class="border border-champagne-border rounded-lg px-2.5 py-1 bg-white text-slate-900 uppercase w-28 font-bold focus:outline-none focus:border-royal" />
+          <button type="button" onclick="applyCoupon()" class="bg-champagne hover:bg-champagne-dark text-white px-3.5 py-1 rounded-lg font-bold transition">Apply</button>
+          <span id="coupon-feedback" class="font-bold text-royal"></span>
+        </div>
+
+        <!-- Plans Grid -->
+        <div class="grid sm:grid-cols-2 gap-4">
+          <div class="border border-stonewarm rounded-2xl p-5 flex flex-col justify-between bg-white hover:shadow-card transition">
+            <div>
+              <span class="text-xs font-extrabold text-slate-500 tracking-wider">BASIC CONTACT PASS</span>
+              <div class="text-3xl font-extrabold text-royal mt-1">₹<span id="display-basic-price">299</span></div>
+              <p class="text-xs text-slate-500 mt-1">Reveal accepted contacts • <span class="plan-days">90</span> Days • 1 Device</p>
+              <ul class="mt-4 space-y-2 text-xs text-slate-600">
+                <li class="flex items-center gap-2"><i data-lucide="check-circle-2" class="w-4 h-4 text-royal shrink-0"></i> Direct Phone, Call &amp; WhatsApp unlock</li>
+                <li class="flex items-center gap-2"><i data-lucide="check-circle-2" class="w-4 h-4 text-royal shrink-0"></i> No free chat / zero spam</li>
+              </ul>
+            </div>
+            <button onclick="startRazorpayCheckout('Basic Contact Pass', 'basicPrice')" class="mt-5 w-full bg-royal hover:bg-royal-dark text-white text-xs py-3 rounded-xl font-bold active:scale-95 transition shadow-sm">
+              Pay with Razorpay (Basic)
+            </button>
+          </div>
+
+          <div class="border-2 border-champagne rounded-2xl p-5 bg-gradient-to-br from-champagne-soft via-white to-ivory flex flex-col justify-between shadow-card relative overflow-hidden">
+            <div>
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-extrabold text-champagne-dark tracking-wider">PRO CONTACT PASS</span>
+                <span class="text-[10px] font-bold bg-royal text-champagne-soft px-2.5 py-0.5 rounded-full border border-champagne/40">POPULAR</span>
+              </div>
+              <div class="text-3xl font-extrabold text-royal-dark mt-1">₹<span id="display-pro-price">699</span></div>
+              <p class="text-xs text-slate-600 mt-1">Priority contact reveal + badge • <span class="plan-days">90</span> Days • 1 Device</p>
+              <ul class="mt-4 space-y-2 text-xs text-slate-700">
+                <li class="flex items-center gap-2"><i data-lucide="sparkles" class="w-4 h-4 text-champagne shrink-0"></i> Priority contact unlock on all matches</li>
+                <li class="flex items-center gap-2"><i data-lucide="shield-check" class="w-4 h-4 text-champagne shrink-0"></i> Single-device protected access</li>
+              </ul>
+            </div>
+            <button onclick="startRazorpayCheckout('Pro Contact Pass', 'proPrice')" class="mt-5 w-full bg-gradient-to-r from-[#0B4F4A] to-[#0F665F] hover:opacity-95 text-white text-xs py-3 rounded-xl font-bold active:scale-95 transition shadow-soft">
+              Pay with Razorpay (Pro)
+            </button>
+          </div>
+        </div>
+
+        <div id="reset-sub-wrap" class="hidden pt-2 text-right">
+          <button onclick="resetDemoSubscription()" class="text-xs font-bold text-rose-700 underline">Reset Plan to Free (Demo)</button>
+        </div>
+      </div>
+
+      <!-- Payment Receipts -->
+      <div class="bg-white p-5 rounded-2xl border border-stonewarm shadow-sm space-y-2.5">
+        <h3 class="font-extrabold text-sm text-royal flex items-center gap-1.5">
+          <i data-lucide="receipt" class="w-4 h-4 text-champagne"></i> Payment Receipts
+        </h3>
+        <div id="receipts-list" class="text-xs text-slate-600 space-y-1.5">No payments recorded yet.</div>
+      </div>
+    </section>
+
+    <!-- 6. ADMIN TAB (All-Photos Inspection + Live Settings) -->
+    <section id="tab-admin" class="hidden animate-tab">
+      <div id="admin-lock" class="bg-white p-6 rounded-2xl border border-stonewarm max-w-sm mx-auto space-y-3.5 shadow-card mt-4">
+        <div class="text-center">
+          <div class="w-12 h-12 rounded-2xl bg-champagne-soft border border-champagne-border text-royal flex items-center justify-center mx-auto mb-2.5">
+            <i data-lucide="shield" class="w-6 h-6 text-champagne-dark"></i>
+          </div>
+          <h2 class="font-extrabold text-base text-royal">MedMatch Admin Sign In</h2>
+          <p class="text-[11px] text-slate-500 mt-0.5">Demo passcode: <code class="bg-ivory px-1.5 py-0.5 rounded border border-stonewarm font-bold text-royal">AIIMS2026</code></p>
+        </div>
+        <input id="admin-email-input" type="email" value="meshramaditya51@gmail.com" class="w-full border border-stonewarm rounded-xl px-3 py-2 text-sm bg-ivory" />
+        <input id="admin-pass-input" type="password" placeholder="Password (AIIMS2026)" class="w-full border border-stonewarm rounded-xl px-3 py-2 text-sm bg-ivory focus:bg-white focus:outline-none focus:border-royal" />
+        <button onclick="adminLogin()" class="w-full bg-royal hover:bg-royal-dark text-white text-sm py-2.5 rounded-xl font-bold active:scale-95 transition shadow-sm">
+          Sign In as Admin
+        </button>
+      </div>
+
+      <div id="admin-dashboard" class="hidden space-y-5">
+        <div class="flex items-center justify-between bg-champagne-soft border border-champagne-border px-4 py-2.5 rounded-xl text-xs">
+          <span class="text-royal font-bold">Admin session active (meshramaditya51@gmail.com)</span>
+          <button onclick="adminLogout()" class="text-rose-700 font-bold underline">Sign out</button>
+        </div>
+
+        <!-- Pending Verification Queue (All Photos Always Unblurred) -->
+        <div class="bg-white p-5 rounded-2xl border border-stonewarm shadow-sm space-y-3">
+          <h3 class="font-extrabold text-sm sm:text-base text-royal flex items-center gap-2">
+            <i data-lucide="user-check" class="w-4 h-4 text-champagne"></i>
+            ID &amp; All-Photos Verification Queue (<span id="pending-count">0</span> Pending)
+          </h3>
+          <p class="text-[11px] text-slate-500">Admin can inspect ALL uploaded photos clearly (unblurred). Tap any photo thumbnail to expand it in the full-screen lightbox.</p>
+          <div id="admin-queue-list" class="space-y-3"></div>
+        </div>
+
+        <!-- Live Pricing & Coupon Editor -->
+        <form onsubmit="saveLivePricing(event)" class="bg-white p-5 rounded-2xl border border-stonewarm shadow-sm space-y-3">
+          <h3 class="font-extrabold text-sm sm:text-base text-royal">Live Membership Pricing &amp; Coupon</h3>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+            <div>
+              <label class="text-[11px] text-slate-500 font-semibold">Basic (₹)</label>
+              <input id="edit-basic-price" type="number" class="w-full border border-stonewarm bg-ivory rounded-xl px-3 py-1.5 text-sm font-bold" />
+            </div>
+            <div>
+              <label class="text-[11px] text-slate-500 font-semibold">Pro (₹)</label>
+              <input id="edit-pro-price" type="number" class="w-full border border-stonewarm bg-ivory rounded-xl px-3 py-1.5 text-sm font-bold" />
+            </div>
+            <div>
+              <label class="text-[11px] text-slate-500 font-semibold">Validity (Days)</label>
+              <input id="edit-validity-days" type="number" class="w-full border border-stonewarm bg-ivory rounded-xl px-3 py-1.5 text-sm font-bold" />
+            </div>
+            <div>
+              <label class="text-[11px] text-slate-500 font-semibold">Coupon &amp; %</label>
+              <div class="flex gap-1">
+                <input id="edit-coupon-code" type="text" class="w-1/2 border border-stonewarm bg-ivory rounded-xl px-2 py-1.5 text-sm uppercase font-bold" />
+                <input id="edit-discount-percent" type="number" class="w-1/2 border border-stonewarm bg-ivory rounded-xl px-2 py-1.5 text-sm font-bold" />
+              </div>
+            </div>
+          </div>
+          <button type="submit" class="bg-royal hover:bg-royal-dark text-white text-xs font-bold px-4 py-2 rounded-xl shadow-sm">
+            Save &amp; Publish Live
+          </button>
+        </form>
+
+        <!-- Razorpay & EmailJS Config -->
+        <form onsubmit="saveIntegrations(event)" class="bg-white p-5 rounded-2xl border border-stonewarm shadow-sm space-y-3">
+          <h3 class="font-extrabold text-sm sm:text-base text-royal">Razorpay &amp; EmailJS Configuration</h3>
+          <div class="grid sm:grid-cols-2 gap-2.5">
+            <div>
+              <label class="text-[11px] text-slate-500 font-semibold">Razorpay Key ID</label>
+              <input id="cfg-rzp-key" type="text" placeholder="rzp_live_xxxxxxxxxxxx" class="w-full border border-stonewarm bg-ivory rounded-xl px-3 py-1.5 text-sm font-mono" />
+            </div>
+            <div>
+              <label class="text-[11px] text-slate-500 font-semibold">EmailJS Public Key</label>
+              <input id="cfg-ejs-key" type="text" placeholder="public_xxxxxxxx" class="w-full border border-stonewarm bg-ivory rounded-xl px-3 py-1.5 text-sm font-mono" />
+            </div>
+            <div>
+              <label class="text-[11px] text-slate-500 font-semibold">EmailJS Service ID</label>
+              <input id="cfg-ejs-service" type="text" placeholder="service_xxxxxxx" class="w-full border border-stonewarm bg-ivory rounded-xl px-3 py-1.5 text-sm font-mono" />
+            </div>
+            <div>
+              <label class="text-[11px] text-slate-500 font-semibold">EmailJS OTP Template ID</label>
+              <input id="cfg-ejs-template" type="text" placeholder="template_xxxxxxx" class="w-full border border-stonewarm bg-ivory rounded-xl px-3 py-1.5 text-sm font-mono" />
+            </div>
+          </div>
+          <button type="submit" class="bg-royal hover:bg-royal-dark text-white text-xs font-bold px-4 py-2 rounded-xl shadow-sm">
+            Save Integration Keys
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- 7. COMPLIANCE FOOTER -->
+    <footer class="bg-white border border-stonewarm rounded-2xl p-4 text-xs text-slate-600 flex flex-wrap items-center justify-between gap-3 shadow-sm">
+      <div>
+        <strong class="text-royal">MedMatch</strong> · Nagpur, Maharashtra · Support: <span class="text-champagne-dark font-semibold">meshramaditya51@gmail.com</span>
+      </div>
+      <div class="flex flex-wrap gap-3 font-semibold text-royal">
+        <button onclick="openComplianceModal('privacy')" class="underline hover:text-champagne-dark transition">Privacy Policy</button>
+        <button onclick="openComplianceModal('terms')" class="underline hover:text-champagne-dark transition">Terms &amp; Conditions</button>
+        <button onclick="openComplianceModal('refund')" class="underline hover:text-champagne-dark transition">Refund Policy</button>
+      </div>
+    </footer>
+  </main>
+
+  <!-- 8. FULL-SCREEN LIGHTBOX / PHOTO SWIPE MODAL -->
+  <div id="lightbox-modal" class="hidden fixed inset-0 bg-[#051F1D]/95 backdrop-blur-md z-[100] flex flex-col items-center justify-between p-4" role="dialog" aria-modal="true">
+    <div class="w-full max-w-4xl flex items-center justify-between text-white">
+      <div class="min-w-0">
+        <p id="lightbox-title" class="font-bold text-sm sm:text-base truncate"></p>
+        <p id="lightbox-counter" class="text-xs text-champagne font-mono">1 / 1</p>
+      </div>
+      <button onclick="closeLightbox()" class="bg-white/10 hover:bg-white/20 text-white p-2.5 rounded-full border border-white/15 transition" aria-label="Close lightbox">
+        <i data-lucide="x" class="w-5 h-5"></i>
+      </button>
+    </div>
+
+    <div class="relative w-full max-w-4xl flex-1 flex items-center justify-center my-4 min-h-0">
+      <button id="lightbox-prev" onclick="stepLightbox(-1)" class="absolute left-1 sm:left-3 z-10 bg-black/50 hover:bg-royal text-white p-2.5 rounded-full border border-champagne/40 transition" aria-label="Previous photo">
+        <i data-lucide="chevron-left" class="w-6 h-6"></i>
+      </button>
+
+      <img id="lightbox-img" src="" alt="Expanded photo" class="max-h-[75vh] max-w-full rounded-2xl object-contain shadow-2xl border border-champagne/25" />
+
+      <button id="lightbox-next" onclick="stepLightbox(1)" class="absolute right-1 sm:right-3 z-10 bg-black/50 hover:bg-royal text-white p-2.5 rounded-full border border-champagne/40 transition" aria-label="Next photo">
+        <i data-lucide="chevron-right" class="w-6 h-6"></i>
+      </button>
+    </div>
+
+    <p class="text-[11px] text-champagne-soft/70">Use arrow buttons or keyboard arrows to swipe • Tap X to close</p>
+  </div>
+
+  <!-- Compliance Modal -->
+  <div id="compliance-modal" class="hidden fixed inset-0 bg-black/50 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-5 space-y-3 shadow-2xl border border-stonewarm">
+      <div class="flex items-center justify-between border-b border-stonewarm pb-2">
+        <h3 id="compliance-title" class="font-extrabold text-base text-royal"></h3>
+        <button onclick="closeComplianceModal()" class="text-slate-500 hover:text-slate-900 text-sm font-bold px-2">✕</button>
+      </div>
+      <div id="compliance-body" class="text-xs text-slate-600 leading-relaxed space-y-2"></div>
+    </div>
+  </div>
+
+  <!-- Razorpay Simulation Modal (no confirm()) -->
+  <div id="sim-pay-modal" class="hidden fixed inset-0 bg-black/50 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-5 space-y-3 shadow-2xl border border-champagne-border">
+      <div class="flex items-center justify-between">
+        <h3 class="font-extrabold text-base text-royal">Razorpay Checkout (Demo)</h3>
+        <button onclick="closeSimPayModal()" class="text-slate-500 font-bold">✕</button>
+      </div>
+      <p id="sim-pay-desc" class="text-xs text-slate-600 leading-relaxed"></p>
+      <div class="flex gap-2 pt-1">
+        <button onclick="closeSimPayModal()" class="flex-1 bg-ivory border border-stonewarm text-slate-700 text-xs font-bold py-2.5 rounded-xl">Cancel</button>
+        <button onclick="confirmSimulatedPayment()" class="flex-1 bg-royal hover:bg-royal-dark text-white text-xs font-bold py-2.5 rounded-xl">Complete Payment</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 9. GLASSMORPHIC BOTTOM MOBILE NAVIGATION -->
+  <nav class="glass-nav fixed bottom-0 inset-x-0 border-t border-stonewarm flex justify-around py-2.5 z-30 shadow-[0_-8px_28px_-10px_rgba(11,79,74,0.12)]">
+    <button onclick="switchTab('matches')" id="nav-matches" class="flex flex-col items-center gap-0.5 text-[11px] text-royal font-extrabold">
+      <i data-lucide="users" class="w-5 h-5"></i> Matches
+    </button>
+    <button onclick="switchTab('register')" id="nav-register" class="flex flex-col items-center gap-0.5 text-[11px] text-slate-500 font-medium">
+      <i data-lucide="mail-check" class="w-5 h-5"></i> Verify Email
+    </button>
+    <button onclick="switchTab('membership')" id="nav-membership" class="flex flex-col items-center gap-0.5 text-[11px] text-slate-500 font-medium">
+      <i data-lucide="crown" class="w-5 h-5"></i> Plans
+    </button>
+    <button onclick="switchTab('admin')" id="nav-admin" class="flex flex-col items-center gap-0.5 text-[11px] text-slate-500 font-medium">
+      <i data-lucide="settings" class="w-5 h-5"></i> Admin
+    </button>
+  </nav>
+
+  <!-- APP LOGIC -->
+  <script>
+    const KEYS = {
+      deviceId: "medmatch_device_id",
+      profiles: "medmatch_v5_profiles",
+      pricing: "medmatch_v5_pricing",
+      config: "medmatch_v5_config",
+      sub: "medmatch_v5_sub",
+      receipts: "medmatch_v5_receipts",
+      memberEmail: "medmatch_v5_member_email"
+    };
+
+    function getOrCreateDeviceId() {
+      let id = localStorage.getItem(KEYS.deviceId);
+      if (!id) {
+        id = "dev_" + Math.random().toString(36).slice(2, 10).toUpperCase();
+        localStorage.setItem(KEYS.deviceId, id);
+      }
+      return id;
+    }
+
+    const seedProfiles = [
+      {
+        id: "demo-ananya",
+        name: "Dr. Ananya Deshmukh",
+        age: 27,
+        gender: "Female",
+        email: "ananya.d@aiimsnagpur.edu.in",
+        campus: "AIIMS Nagpur",
+        designation: "Senior Resident (SR)",
+        phone: "+91 98230 45192",
+        bio: "MD Pediatrics, AIIMS Nagpur. Warm, family-oriented & looking for a settled partner within the AIIMS fraternity.",
+        photos: [
+          "https://placehold.co/600x800/0B4F4A/FDF6F0?text=Dr.+Ananya+Deshmukh%0A(Photo+1+%C2%B7+Clear)",
+          "https://placehold.co/600x800/083A36/EAD3C0?text=Dr.+Ananya%0A(Photo+2+%C2%B7+Campus)",
+          "https://placehold.co/600x800/134e4a/FAFAF7?text=Dr.+Ananya%0A(Photo+3+%C2%B7+Family)"
+        ],
+        idProofName: "AIIMS_Nagpur_ID_Ananya.jpg",
+        verificationStatus: "verified",
+        interestStatus: "accepted"
+      },
+      {
+        id: "demo-aarav",
+        name: "Dr. Aarav Mehta",
+        age: 28,
+        gender: "Male",
+        email: "aarav.m@aiimsbhopal.edu.in",
+        campus: "AIIMS Bhopal",
+        designation: "Nursing Officer",
+        phone: "+91 97640 88210",
+        bio: "Critical Care Nursing Officer at AIIMS Bhopal. Photo 1 is clear; extra photos stay blurred until interest is accepted.",
+        photos: [
+          "https://placehold.co/600x800/1B3B39/FDF6F0?text=Dr.+Aarav+Mehta%0A(Photo+1+%C2%B7+Clear)",
+          "https://placehold.co/600x800/2C4A47/EAD3C0?text=Dr.+Aarav%0A(Photo+2+%C2%B7+Extra)",
+          "https://placehold.co/600x800/0F2422/FAFAF7?text=Dr.+Aarav%0A(Photo+3+%C2%B7+Extra)"
+        ],
+        idProofName: "AIIMS_Bhopal_Joining_Aarav.pdf",
+        verificationStatus: "verified",
+        interestStatus: "none"
+      },
+      {
+        id: "demo-priya",
+        name: "Priya Kulkarni",
+        age: 26,
+        gender: "Female",
+        email: "priya.k@aiimsnagpur.edu.in",
+        campus: "AIIMS Nagpur",
+        designation: "Junior Resident (JR)",
+        phone: "+91 98901 77432",
+        bio: "MBBS, JR in General Medicine at AIIMS Nagpur. Pending Admin review with 2 uploaded photos.",
+        photos: [
+          "https://placehold.co/600x800/8C5835/FAFAF7?text=Priya+Kulkarni%0A(Photo+1+%C2%B7+Primary)",
+          "https://placehold.co/600x800/A96E42/FDF6F0?text=Priya+Kulkarni%0A(Photo+2+%C2%B7+Extra)"
+        ],
+        idProofName: "AIIMS_Nagpur_ID_Priya.jpg",
+        verificationStatus: "pending",
+        interestStatus: "none"
+      }
+    ];
+
+    let profiles = JSON.parse(localStorage.getItem(KEYS.profiles)) || seedProfiles;
+    let pricing = JSON.parse(localStorage.getItem(KEYS.pricing)) || {
+      basicPrice: 299, proPrice: 699, validityDays: 90, couponCode: "MED50", discountPercent: 50
+    };
+    let config = JSON.parse(localStorage.getItem(KEYS.config)) || {
+      razorpayKey: "", emailjsPublicKey: "", emailjsServiceId: "", emailjsTemplateId: ""
+    };
+    let subscription = JSON.parse(localStorage.getItem(KEYS.sub)) || { active: false, planName: "", expiresAt: 0 };
+    let receipts = JSON.parse(localStorage.getItem(KEYS.receipts)) || [];
+    let memberEmail = localStorage.getItem(KEYS.memberEmail) || "";
+    let appliedDiscount = 0;
+    let pendingSimPay = null;
+    let uploadedPhotos = [];
+    let toastTimer = null;
+
+    // Lightbox State
+    let lightboxPhotos = [];
+    let lightboxIndex = 0;
+    let lightboxTitle = "";
+
+    function saveAll() {
+      localStorage.setItem(KEYS.profiles, JSON.stringify(profiles));
+      localStorage.setItem(KEYS.pricing, JSON.stringify(pricing));
+      localStorage.setItem(KEYS.config, JSON.stringify(config));
+      localStorage.setItem(KEYS.sub, JSON.stringify(subscription));
+      localStorage.setItem(KEYS.receipts, JSON.stringify(receipts));
+      if (memberEmail) localStorage.setItem(KEYS.memberEmail, memberEmail);
+      else localStorage.removeItem(KEYS.memberEmail);
+    }
+
+    function showToast(msg, icon = "sparkles") {
+      document.getElementById("toast-text").textContent = msg;
+      document.getElementById("toast-icon").setAttribute("data-lucide", icon);
+      const box = document.getElementById("toast-box");
+      box.classList.remove("hidden");
+      lucide.createIcons();
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => box.classList.add("hidden"), 3800);
+    }
+
+    function isSubActive() {
+      return subscription.active && Date.now() < subscription.expiresAt;
+    }
+
+    // Single-Device Login Lock
+    function renderMemberBar() {
+      const devId = getOrCreateDeviceId();
+      document.getElementById("device-id-pill").textContent = "Device: " + devId;
+      document.getElementById("active-device-id-label").textContent = "(" + devId + ")";
+      if (memberEmail) {
+        document.getElementById("member-logged-out").classList.add("hidden");
+        document.getElementById("member-logged-in").classList.remove("hidden");
+        document.getElementById("active-user-email").textContent = memberEmail;
+      } else {
+        document.getElementById("member-logged-out").classList.remove("hidden");
+        document.getElementById("member-logged-in").classList.add("hidden");
+      }
+    }
+
+    function memberLogin() {
+      const email = document.getElementById("login-email").value.trim();
+      if (!email) return showToast("Enter your email to sign in.", "mail");
+      memberEmail = email;
+      saveAll();
+      renderMemberBar();
+      showToast("Session locked to this device (" + getOrCreateDeviceId() + ").", "smartphone");
+    }
+
+    function memberLogout() {
+      memberEmail = "";
+      saveAll();
+      renderMemberBar();
+      showToast("Logged out from this device.", "log-out");
+    }
+
+    // Navigation
+    function switchTab(tab) {
+      ["matches", "register", "membership", "admin"].forEach(t => {
+        document.getElementById("tab-" + t).classList.toggle("hidden", t !== tab);
+        document.getElementById("nav-" + t).className = "flex flex-col items-center gap-0.5 text-[11px] transition " + (t === tab ? "text-royal font-extrabold scale-105" : "text-slate-500 font-medium hover:text-royal");
+      });
+      if (tab === "matches") renderMatches();
+      if (tab === "membership") { renderPricing(); renderReceipts(); }
+      if (tab === "admin") renderAdminQueue();
+      lucide.createIcons();
+    }
+
+    // Full-Screen Lightbox / Photo Swipe
+    function openLightbox(photos, startIndex, title) {
+      if (!photos || !photos.length) return;
+      lightboxPhotos = photos;
+      lightboxIndex = Math.max(0, Math.min(startIndex, photos.length - 1));
+      lightboxTitle = title || "Profile Photos";
+      updateLightboxView();
+      document.getElementById("lightbox-modal").classList.remove("hidden");
+      lucide.createIcons();
+    }
+
+    function openProfileLightbox(profileId, requestedIndex, adminView = false) {
+      const u = profiles.find(p => p.id === profileId);
+      if (!u || !u.photos || !u.photos.length) return;
+      const isAccepted = u.interestStatus === "accepted";
+      if (!adminView && requestedIndex > 0 && !isAccepted) {
+        showToast("Extra photos are blurred & locked until interest is accepted.", "lock");
+        return;
+      }
+      const allowedPhotos = (adminView || isAccepted) ? u.photos : [u.photos[0]];
+      const safeIndex = (adminView || isAccepted) ? requestedIndex : 0;
+      openLightbox(allowedPhotos, safeIndex, u.name);
+    }
+
+    function updateLightboxView() {
+      document.getElementById("lightbox-img").src = lightboxPhotos[lightboxIndex];
+      document.getElementById("lightbox-title").textContent = lightboxTitle;
+      document.getElementById("lightbox-counter").textContent = `${lightboxIndex + 1} / ${lightboxPhotos.length}`;
+      const showNav = lightboxPhotos.length > 1;
+      document.getElementById("lightbox-prev").classList.toggle("hidden", !showNav);
+      document.getElementById("lightbox-next").classList.toggle("hidden", !showNav);
+    }
+
+    function stepLightbox(delta) {
+      if (lightboxPhotos.length <= 1) return;
+      lightboxIndex = (lightboxIndex + delta + lightboxPhotos.length) % lightboxPhotos.length;
+      updateLightboxView();
+    }
+
+    function closeLightbox() {
+      document.getElementById("lightbox-modal").classList.add("hidden");
+    }
+
+    document.addEventListener("keydown", (e) => {
+      const open = !document.getElementById("lightbox-modal").classList.contains("hidden");
+      if (!open) return;
+      if (e.key === "ArrowLeft") stepLightbox(-1);
+      if (e.key === "ArrowRight") stepLightbox(1);
+      if (e.key === "Escape") closeLightbox();
+    });
+
+    // Multi-Photo Onboarding Preview
+    function previewMultiplePhotos(input) {
+      const files = Array.from(input.files || []);
+      if (!files.length) return;
+      uploadedPhotos = [];
+      const grid = document.getElementById("multi-photo-preview-grid");
+      grid.innerHTML = "";
+      files.forEach((file, idx) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          uploadedPhotos[idx] = reader.result;
+          const isPrimary = idx === 0;
+          const card = document.createElement("div");
+          card.className = "relative rounded-xl overflow-hidden border border-stonewarm bg-white shadow-sm aspect-[3/4]";
+          card.innerHTML = `
+            <img src="${reader.result}" alt="Preview ${idx + 1}" class="w-full h-full object-cover object-top ${isPrimary ? "" : "blur-sm scale-105"}" />
+            <span class="absolute bottom-1.5 left-1.5 right-1.5 text-center text-[9px] font-bold px-1.5 py-0.5 rounded-full ${isPrimary ? "bg-royal/90 text-white" : "bg-[#083A36]/85 text-champagne-soft"}">
+              ${isPrimary ? "Photo 1 · Clear" : "Blurred until accepted"}
+            </span>`;
+          grid.appendChild(card);
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function updateIdFileName(input) {
+      document.getElementById("id-file-label").textContent = input.files[0]?.name || "Upload AIIMS ID Card / Joining Order";
+    }
+
+    // Real Server OTP Hooks (No insecure demo OTP alert)
+    async function sendRealEmailOtp() {
+      const email = document.getElementById("reg-email").value.trim();
+      if (!email) return showToast("Enter a valid email address first.", "mail");
+      const btn = document.getElementById("send-otp-btn");
+      btn.disabled = true;
+      btn.textContent = "Sending...";
+      try {
+        const res = await fetch("/api/send-otp", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email })
+        });
+        if (!res.ok) throw new Error("Server OTP endpoint unavailable");
+        document.getElementById("otp-row").classList.remove("hidden");
+        document.getElementById("otp-status").textContent = "Sent";
+        showToast("OTP sent to " + email + ". Check your inbox.", "mail-check");
+      } catch {
+        showToast("Server OTP (/api/send-otp) is not connected in preview mode.", "shield-alert");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Send OTP";
+      }
+    }
+
+    async function verifyRealEmailOtp() {
+      const email = document.getElementById("reg-email").value.trim();
+      const code = document.getElementById("reg-otp-input").value.trim();
+      if (!code) return showToast("Enter the 6-digit OTP.", "key-round");
+      try {
+        const res = await fetch("/api/verify-otp", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email, code })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.verified) throw new Error(data.message || "Invalid OTP");
+        document.getElementById("otp-status").textContent = "Verified ✓";
+        document.getElementById("otp-status").className = "text-[11px] font-bold text-royal";
+        showToast("Email verified!", "badge-check");
+      } catch (err) {
+        showToast(err.message || "OTP verification failed.", "shield-alert");
+      }
+    }
+
+    function handleRegister(e) {
+      e.preventDefault();
+      const nameVal = document.getElementById("reg-name").value.trim();
+      const idFile = document.getElementById("reg-id-file").files[0];
+      const photosToSave = uploadedPhotos.filter(Boolean);
+      if (!photosToSave.length) {
+        photosToSave.push(`https://placehold.co/600x800/0B4F4A/FDF6F0?text=${encodeURIComponent(nameVal)}%0A(Photo+1+%C2%B7+Clear)`);
+      }
+
+      const newProfile = {
+        id: "user-" + Date.now(),
+        name: nameVal,
+        age: Number(document.getElementById("reg-age").value),
+        gender: document.getElementById("reg-gender").value,
+        email: document.getElementById("reg-email").value.trim(),
+        campus: document.getElementById("reg-campus").value,
+        designation: document.getElementById("reg-role").value,
+        phone: document.getElementById("reg-phone").value.trim(),
+        bio: document.getElementById("reg-bio").value.trim(),
+        photos: photosToSave,
+        idProofName: idFile ? idFile.name : "AIIMS_ID_Uploaded.jpg",
+        verificationStatus: "pending",
+        interestStatus: "none"
+      };
+      profiles.unshift(newProfile);
+      saveAll();
+      e.target.reset();
+      uploadedPhotos = [];
+      document.getElementById("multi-photo-preview-grid").innerHTML = "";
+      document.getElementById("id-file-label").textContent = "Upload AIIMS ID Card / Joining Order";
+      showToast("Submitted! Open Admin tab (AIIMS2026) to inspect all photos & approve.", "shield-check");
+      switchTab("admin");
+    }
+
+    // Matches Feed with LARGE Primary Photo + Extra Blurred Thumbnails
+    function sendInterest(id) {
+      profiles = profiles.map(p => p.id === id ? { ...p, interestStatus: "sent" } : p);
+      saveAll();
+      renderMatches();
+      showToast("Interest sent! Tap 'Demo Accept' to unlock extra photos.", "heart");
+    }
+
+    function simulateAccept(id) {
+      profiles = profiles.map(p => p.id === id ? { ...p, interestStatus: "accepted" } : p);
+      saveAll();
+      renderMatches();
+      showToast("Accepted! Extra photos unblurred. Subscribe to reveal contact.", "unlock");
+    }
+
+    function renderMatches() {
+      const campus = document.getElementById("filter-campus").value;
+      const role = document.getElementById("filter-role").value;
+      const unlocked = isSubActive();
+
+      const badge = document.getElementById("sub-status-badge");
+      if (unlocked) {
+        badge.className = "inline-flex items-center gap-1 text-[11px] font-bold bg-champagne-soft text-champagne-dark px-3 py-1 rounded-full border border-champagne";
+        badge.innerHTML = `<i data-lucide="unlock" class="w-3 h-3 text-royal"></i> Plan Active`;
+      } else {
+        badge.className = "inline-flex items-center gap-1 text-[11px] font-bold bg-champagne/20 text-champagne-soft px-3 py-1 rounded-full border border-champagne/45";
+        badge.innerHTML = `<i data-lucide="lock" class="w-3 h-3 text-champagne"></i> Contact Locked`;
+      }
+
+      const list = profiles.filter(p =>
+        p.verificationStatus === "verified" &&
+        (campus === "All Campuses" || p.campus === campus) &&
+        (role === "All Roles" || p.designation === role)
+      );
+
+      document.getElementById("verified-count-badge").textContent = list.length + " Verified";
+      const grid = document.getElementById("matches-grid");
+
+      if (!list.length) {
+        grid.innerHTML = `<div class="col-span-full bg-white p-10 rounded-2xl border border-stonewarm text-center text-sm text-slate-500">No verified profiles match this filter.</div>`;
+        return;
+      }
+
+      grid.innerHTML = list.map(u => {
+        const photos = Array.isArray(u.photos) && u.photos.length ? u.photos : [`https://placehold.co/600x800/0B4F4A/FDF6F0?text=${encodeURIComponent(u.name)}`];
+        const primaryPhoto = photos[0];
+        const extraPhotos = photos.slice(1);
+        const isAccepted = u.interestStatus === "accepted";
+
+        const extraThumbsHtml = extraPhotos.length
+          ? `<div class="px-4 pt-3.5 flex items-center gap-2.5 overflow-x-auto no-scrollbar">
+              ${extraPhotos.map((src, idx) => {
+                const realIdx = idx + 1;
+                const locked = !isAccepted;
+                return `
+                  <button type="button" onclick="openProfileLightbox('${u.id}', ${realIdx}, false)" class="relative w-20 h-20 rounded-xl overflow-hidden border border-stonewarm shrink-0 focus:outline-none shadow-sm">
+                    <img src="${src}" alt="${u.name} photo ${realIdx + 1}" class="w-full h-full object-cover object-top ${locked ? "blur-md scale-110" : "hover:scale-105 transition"}" />
+                    ${locked
+                      ? `<span class="absolute inset-0 bg-[#083A36]/55 flex flex-col items-center justify-center text-champagne-soft text-[9px] font-bold gap-0.5"><i data-lucide="lock" class="w-3 h-3 text-champagne"></i>Locked</span>`
+                      : `<span class="absolute bottom-1 right-1 bg-royal/85 text-white text-[9px] px-1.5 rounded font-bold">${realIdx + 1}</span>`
+                    }
+                  </button>`;
+              }).join("")}
+            </div>`
+          : "";
+
+        let actionHtml = "";
+        if (u.interestStatus === "none") {
+          actionHtml = `<button onclick="sendInterest('${u.id}')" class="flex-1 bg-royal hover:bg-royal-dark text-white text-xs sm:text-sm font-bold py-2.5 rounded-xl active:scale-95 transition shadow-sm">Send Interest</button>`;
+        } else if (u.interestStatus === "sent") {
+          actionHtml = `
+            <span class="text-xs font-semibold text-slate-500 px-2">Interest Sent</span>
+            <button onclick="simulateAccept('${u.id}')" class="bg-champagne hover:bg-champagne-dark text-white text-xs font-bold px-3.5 py-2.5 rounded-xl ml-auto transition shadow-sm">Demo Accept</button>`;
+        } else if (!unlocked) {
+          actionHtml = `<button onclick="switchTab('membership')" class="flex-1 bg-gradient-to-r from-[#C88A5B] to-[#A96E42] hover:opacity-95 text-white text-xs sm:text-sm font-bold py-2.5 rounded-xl flex items-center justify-center gap-1.5 active:scale-95 transition shadow-sm">
+            <i data-lucide="lock" class="w-3.5 h-3.5"></i> Accepted · Subscribe to Reveal Contact
+          </button>`;
+        } else {
+          const wa = u.phone.replace(/[^0-9]/g, "");
+          actionHtml = `
+            <div class="flex-1 bg-royal-mist border border-royal/20 text-royal-dark text-xs font-mono font-bold px-3 py-2 rounded-xl truncate">${u.phone}</div>
+            <a href="tel:${wa}" class="bg-royal hover:bg-royal-dark text-white text-xs font-bold px-3 py-2.5 rounded-xl flex items-center gap-1 transition"><i data-lucide="phone" class="w-3.5 h-3.5"></i> Call</a>
+            <a href="https://wa.me/${wa}" target="_blank" rel="noreferrer" class="bg-champagne hover:bg-champagne-dark text-white text-xs font-bold px-3 py-2.5 rounded-xl flex items-center gap-1 transition"><i data-lucide="message-circle" class="w-3.5 h-3.5"></i> WhatsApp</a>`;
+        }
+
+        return `
+          <article class="bg-white rounded-2xl border border-stonewarm shadow-card hover:shadow-card-hover transition-all duration-300 overflow-hidden flex flex-col">
+            <!-- LARGE PRIMARY PHOTO (Always Clear) -->
+            <div class="relative w-full h-72 sm:h-80 bg-royal-dark cursor-pointer group" onclick="openProfileLightbox('${u.id}', 0, false)">
+              <img src="${primaryPhoto}" alt="${u.name}" onerror="this.src='https://placehold.co/600x800/0B4F4A/FDF6F0?text=MedMatch+Profile'" class="w-full h-full object-cover object-top rounded-t-2xl group-hover:scale-[1.03] transition duration-500" />
+              <div class="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[#083A36]/90 via-[#083A36]/35 to-transparent pointer-events-none"></div>
+              <span class="absolute top-3 left-3 text-[10px] font-bold bg-champagne-soft/95 text-champagne-dark px-2.5 py-1 rounded-full shadow border border-champagne-border flex items-center gap-1">
+                <i data-lucide="badge-check" class="w-3.5 h-3.5 text-champagne"></i> AIIMS Verified
+              </span>
+              <span class="absolute top-3 right-3 text-[10px] font-bold bg-[#083A36]/75 backdrop-blur-sm text-champagne-soft px-2.5 py-1 rounded-full border border-white/15">
+                1 / ${photos.length} Photos
+              </span>
+              <div class="absolute bottom-3.5 left-4 right-4 flex items-end justify-between text-white">
+                <div>
+                  <h3 class="font-extrabold text-lg sm:text-xl leading-tight drop-shadow">${u.name}, ${u.age}</h3>
+                  <p class="text-xs text-champagne-soft/90 font-semibold mt-0.5">${u.designation} · ${u.campus}</p>
+                </div>
+                <span class="text-[10px] font-bold bg-white/15 backdrop-blur-sm px-2.5 py-1 rounded-lg border border-white/25 flex items-center gap-1">
+                  <i data-lucide="maximize-2" class="w-3 h-3 text-champagne"></i> View
+                </span>
+              </div>
+            </div>
+
+            <!-- EXTRA PHOTOS ROW (Blurred until accepted) -->
+            ${extraThumbsHtml}
+
+            <!-- BIO & PAYWALL ACTIONS -->
+            <div class="p-4 sm:p-5 flex flex-col flex-1 justify-between gap-3.5">
+              <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">${u.bio || ""}</p>
+              <div class="pt-3 border-t border-stonewarm flex items-center gap-2 flex-wrap">
+                ${actionHtml}
+              </div>
+            </div>
+          </article>`;
+      }).join("");
+      lucide.createIcons();
+    }
+
+    // Plans, Coupons & Razorpay
+    function discountedAmount(key) {
+      return Math.max(1, Math.round(Number(pricing[key] || 299) * (1 - appliedDiscount / 100)));
+    }
+
+    function applyCoupon() {
+      const code = document.getElementById("coupon-input").value.trim().toUpperCase();
+      if (code && code === pricing.couponCode) {
+        appliedDiscount = pricing.discountPercent;
+        document.getElementById("coupon-feedback").textContent = `${appliedDiscount}% OFF applied!`;
+        showToast(`Coupon ${code} applied!`, "tag");
+      } else {
+        appliedDiscount = 0;
+        document.getElementById("coupon-feedback").textContent = "Invalid coupon";
+      }
+      renderPricing();
+    }
+
+    function renderPricing() {
+      document.getElementById("display-basic-price").textContent = discountedAmount("basicPrice");
+      document.getElementById("display-pro-price").textContent = discountedAmount("proPrice");
+      document.getElementById("plan-validity-text").textContent = `No free chat — subscribe after acceptance to unlock phone & WhatsApp for ${pricing.validityDays} days. 1 device per account.`;
+      document.querySelectorAll(".plan-days").forEach(el => el.textContent = pricing.validityDays);
+      document.getElementById("promo-code-display").textContent = pricing.couponCode;
+      document.getElementById("promo-discount-display").textContent = pricing.discountPercent;
+      const unlocked = isSubActive();
+      document.getElementById("active-plan-pill").textContent = unlocked ? `${subscription.planName} Active` : "Free Tier (Locked)";
+      document.getElementById("reset-sub-wrap").classList.toggle("hidden", !unlocked);
+    }
+
+    function startRazorpayCheckout(planName, key) {
+      const amount = discountedAmount(key);
+      if (config.razorpayKey && typeof Razorpay !== "undefined") {
+        new Razorpay({
+          key: config.razorpayKey,
+          amount: amount * 100,
+          currency: "INR",
+          name: "MedMatch",
+          description: `${planName} (${pricing.validityDays} days)`,
+          theme: { color: "#0B4F4A" },
+          handler: (res) => recordPaidPlan(planName, amount, res.razorpay_payment_id)
+        }).open();
+        return;
+      }
+      pendingSimPay = { planName, amount };
+      document.getElementById("sim-pay-desc").textContent = `No live Razorpay Key ID is saved in Admin yet. Complete a simulated payment of ₹${amount} for ${planName} to unlock accepted contacts?`;
+      document.getElementById("sim-pay-modal").classList.remove("hidden");
+    }
+
+    function closeSimPayModal() {
+      pendingSimPay = null;
+      document.getElementById("sim-pay-modal").classList.add("hidden");
+    }
+
+    function confirmSimulatedPayment() {
+      if (!pendingSimPay) return;
+      const { planName, amount } = pendingSimPay;
+      closeSimPayModal();
+      recordPaidPlan(planName, amount, "SIM_" + Date.now());
+    }
+
+    function recordPaidPlan(planName, amount, paymentId) {
+      subscription = {
+        active: true,
+        planName,
+        expiresAt: Date.now() + Number(pricing.validityDays || 90) * 86400000
+      };
+      receipts.unshift({
+        id: paymentId,
+        planName,
+        amount,
+        date: new Date().toLocaleDateString("en-IN")
+      });
+      saveAll();
+      renderPricing();
+      renderReceipts();
+      renderMatches();
+      showToast(`${planName} activated! Call & WhatsApp unlocked.`, "crown");
+      switchTab("matches");
+    }
+
+    function resetDemoSubscription() {
+      subscription = { active: false, planName: "", expiresAt: 0 };
+      saveAll();
+      renderPricing();
+      renderMatches();
+      showToast("Reset to Free Tier. Contacts locked again.", "lock");
+    }
+
+    function renderReceipts() {
+      const box = document.getElementById("receipts-list");
+      box.innerHTML = receipts.length
+        ? receipts.map(r => `<div class="flex justify-between items-center border-b border-stonewarm pb-1.5"><span><strong class="text-royal">${r.planName}</strong> (${r.date})</span><span class="font-mono font-bold text-champagne-dark">₹${r.amount} · ${r.id}</span></div>`).join("")
+        : "No payments recorded yet.";
+    }
+
+    // Admin Panel (All Photos Unblurred & Clickable)
+    function adminLogin() {
+      if (document.getElementById("admin-pass-input").value !== "AIIMS2026") {
+        return showToast("Wrong passcode! Use AIIMS2026.", "shield-alert");
+      }
+      document.getElementById("admin-lock").classList.add("hidden");
+      document.getElementById("admin-dashboard").classList.remove("hidden");
+      document.getElementById("edit-basic-price").value = pricing.basicPrice;
+      document.getElementById("edit-pro-price").value = pricing.proPrice;
+      document.getElementById("edit-validity-days").value = pricing.validityDays;
+      document.getElementById("edit-coupon-code").value = pricing.couponCode;
+      document.getElementById("edit-discount-percent").value = pricing.discountPercent;
+      document.getElementById("cfg-rzp-key").value = config.razorpayKey || "";
+      document.getElementById("cfg-ejs-key").value = config.emailjsPublicKey || "";
+      document.getElementById("cfg-ejs-service").value = config.emailjsServiceId || "";
+      document.getElementById("cfg-ejs-template").value = config.emailjsTemplateId || "";
+      renderAdminQueue();
+      showToast("Admin Control Center unlocked.", "shield");
+    }
+
+    function adminLogout() {
+      document.getElementById("admin-dashboard").classList.add("hidden");
+      document.getElementById("admin-lock").classList.remove("hidden");
+      document.getElementById("admin-pass-input").value = "";
+    }
+
+    function saveLivePricing(e) {
+      e.preventDefault();
+      pricing = {
+        basicPrice: Number(document.getElementById("edit-basic-price").value),
+        proPrice: Number(document.getElementById("edit-pro-price").value),
+        validityDays: Number(document.getElementById("edit-validity-days").value),
+        couponCode: document.getElementById("edit-coupon-code").value.trim().toUpperCase(),
+        discountPercent: Number(document.getElementById("edit-discount-percent").value)
+      };
+      appliedDiscount = 0;
+      saveAll();
+      renderPricing();
+      showToast("Live pricing & coupon published!", "check-circle-2");
+    }
+
+    function saveIntegrations(e) {
+      e.preventDefault();
+      config = {
+        razorpayKey: document.getElementById("cfg-rzp-key").value.trim(),
+        emailjsPublicKey: document.getElementById("cfg-ejs-key").value.trim(),
+        emailjsServiceId: document.getElementById("cfg-ejs-service").value.trim(),
+        emailjsTemplateId: document.getElementById("cfg-ejs-template").value.trim()
+      };
+      saveAll();
+      showToast("Razorpay & EmailJS keys saved!", "check-circle-2");
+    }
+
+    function setVerifyStatus(id, status) {
+      profiles = profiles.map(p => p.id === id ? { ...p, verificationStatus: status } : p);
+      saveAll();
+      renderAdminQueue();
+      renderMatches();
+      showToast(status === "verified" ? "Profile approved & live on Matches!" : "Profile rejected.", status === "verified" ? "badge-check" : "x-circle");
+    }
+
+    function renderAdminQueue() {
+      const pending = profiles.filter(p => p.verificationStatus === "pending");
+      document.getElementById("pending-count").textContent = pending.length;
+      const list = document.getElementById("admin-queue-list");
+      if (!pending.length) {
+        list.innerHTML = `<p class="text-xs text-slate-500 bg-ivory p-3 rounded-xl border border-stonewarm text-center">All profiles have been reviewed.</p>`;
+        return;
+      }
+      list.innerHTML = pending.map(u => {
+        const photos = Array.isArray(u.photos) ? u.photos : [];
+        return `
+          <div class="border border-stonewarm rounded-2xl p-4 space-y-3 bg-ivory/70">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div>
+                <p class="font-extrabold text-sm text-royal">${u.name} (${u.age}, ${u.gender})</p>
+                <p class="text-xs font-semibold text-champagne-dark">${u.designation} · ${u.campus}</p>
+                <p class="text-[11px] text-slate-500">${u.email} · Private ID Proof: <span class="font-mono text-slate-800">${u.idProofName}</span></p>
+              </div>
+              <div class="flex gap-2">
+                <button onclick="setVerifyStatus('${u.id}', 'verified')" class="bg-royal hover:bg-royal-dark text-white text-xs font-bold px-3.5 py-1.5 rounded-lg transition">Approve</button>
+                <button onclick="setVerifyStatus('${u.id}', 'rejected')" class="bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold px-3.5 py-1.5 rounded-lg transition">Reject</button>
+              </div>
+            </div>
+            <div class="flex items-center gap-2.5 overflow-x-auto no-scrollbar">
+              ${photos.map((src, i) => `
+                <button type="button" onclick="openProfileLightbox('${u.id}', ${i}, true)" class="relative w-20 h-24 rounded-xl overflow-hidden border border-stonewarm shrink-0 shadow-sm hover:opacity-90 transition">
+                  <img src="${src}" alt="${u.name} photo ${i + 1}" class="w-full h-full object-cover object-top" />
+                  <span class="absolute bottom-1 left-1 right-1 bg-royal/85 text-white text-[9px] font-bold text-center rounded">Photo ${i + 1}</span>
+                </button>`).join("")}
+            </div>
+          </div>`;
+      }).join("");
+      lucide.createIcons();
+    }
+
+    // Compliance Modals
+    function openComplianceModal(type) {
+      const titles = {
+        privacy: "MedMatch Privacy Policy",
+        terms: "MedMatch Terms & Conditions",
+        refund: "Refund & Cancellation Policy"
+      };
+      const bodies = {
+        privacy: "<p>MedMatch collects email OTPs, profile photos, and optional ID proofs solely for manual verification. Photo 1 is visible publicly while extra photos remain blurred until interest is accepted. ID cards are strictly private. Contact numbers remain hidden until mutual acceptance and an active subscription.</p><p>Support: meshramaditya51@gmail.com (Nagpur, Maharashtra).</p>",
+        terms: "<p>MedMatch is an independent matrimony discovery platform for AIIMS staff and healthcare professionals. There is no free in-app chat; each account is restricted to one active device at a time.</p>",
+        refund: "<p>Digital contact-reveal passes are non-refundable once activated, except for duplicate or failed Razorpay charges verified with meshramaditya51@gmail.com.</p>"
+      };
+      document.getElementById("compliance-title").textContent = titles[type];
+      document.getElementById("compliance-body").innerHTML = bodies[type];
+      document.getElementById("compliance-modal").classList.remove("hidden");
+    }
+
+    function closeComplianceModal() {
+      document.getElementById("compliance-modal").classList.add("hidden");
+    }
+
+    // Boot
+    renderMemberBar();
+    renderMatches();
+    renderPricing();
+    renderReceipts();
+    lucide.createIcons();
+  </script>
+</body>
+</html>
